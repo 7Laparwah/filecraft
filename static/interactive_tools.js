@@ -465,13 +465,17 @@
     container.innerHTML = `
       <div class="calc-grid">
         <div class="card calc-inputs-card">
+          <div class="card-top-row" style="margin-bottom:4px">
+            <strong>Your Details</strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="esFillExample">Load Example</button>
+          </div>
           <div class="options-grid">
-            <div class="field"><label>Full Name</label><input type="text" id="es_name" value="Rahul Sharma" /></div>
-            <div class="field"><label>Job Title</label><input type="text" id="es_role" value="Managing Director" /></div>
-            <div class="field"><label>Company</label><input type="text" id="es_co" value="Rahul Logistics" /></div>
-            <div class="field"><label>Phone</label><input type="text" id="es_phone" value="+91 98765 43210" /></div>
-            <div class="field"><label>Email</label><input type="text" id="es_email" value="contact@company.com" /></div>
-            <div class="field"><label>Website</label><input type="text" id="es_web" value="https://company.com" /></div>
+            <div class="field"><label>Full Name</label><input type="text" id="es_name" value="" placeholder="e.g. Amit Verma" /></div>
+            <div class="field"><label>Job Title</label><input type="text" id="es_role" value="" placeholder="e.g. Operations Manager" /></div>
+            <div class="field"><label>Company</label><input type="text" id="es_co" value="" placeholder="e.g. Acme Solutions Pvt Ltd" /></div>
+            <div class="field"><label>Phone</label><input type="text" id="es_phone" value="" placeholder="e.g. +91 98765 00000" /></div>
+            <div class="field"><label>Email</label><input type="text" id="es_email" value="" placeholder="e.g. name@example.com" /></div>
+            <div class="field"><label>Website</label><input type="text" id="es_web" value="" placeholder="e.g. https://example.com" /></div>
           </div>
           <div class="field" style="margin-top:8px">
             <label>Accent Color</label>
@@ -491,12 +495,12 @@
     `;
 
     function buildHtml() {
-      const name = container.querySelector("#es_name").value;
-      const role = container.querySelector("#es_role").value;
-      const co = container.querySelector("#es_co").value;
-      const phone = container.querySelector("#es_phone").value;
-      const email = container.querySelector("#es_email").value;
-      const web = container.querySelector("#es_web").value;
+      const name = container.querySelector("#es_name").value || "Your Name";
+      const role = container.querySelector("#es_role").value || "Your Title";
+      const co = container.querySelector("#es_co").value || "Company Name";
+      const phone = container.querySelector("#es_phone").value || "+91 00000 00000";
+      const email = container.querySelector("#es_email").value || "email@example.com";
+      const web = container.querySelector("#es_web").value || "https://example.com";
       const color = container.querySelector("#es_color").value;
       return `<table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:13px;color:#131316;border-left:4px solid ${color};padding-left:14px;">
   <tr><td><strong style="font-size:16px;color:#131316;">${name}</strong></td></tr>
@@ -510,6 +514,15 @@
       container.querySelector("#esPreview").innerHTML = buildHtml();
     };
     container.querySelectorAll("input").forEach((i) => i.addEventListener("input", update));
+    container.querySelector("#esFillExample").addEventListener("click", () => {
+      container.querySelector("#es_name").value = "Amit Verma";
+      container.querySelector("#es_role").value = "Operations Manager";
+      container.querySelector("#es_co").value = "Acme Solutions Pvt Ltd";
+      container.querySelector("#es_phone").value = "+91 98765 43210";
+      container.querySelector("#es_email").value = "amit@example.com";
+      container.querySelector("#es_web").value = "https://example.com";
+      update();
+    });
     update();
 
     container.querySelector("#esCopyHtml").addEventListener("click", async () => {
@@ -536,10 +549,20 @@
 
   function renderInvoiceGenerator(container) {
     const today = new Date().toISOString().slice(0, 10);
+    const GST_PRESETS = [0, 3, 5, 18, 40];
+
     container.innerHTML = `
       <div class="card">
+        <div class="card-top-row" style="margin-bottom:14px">
+          <strong>GST Bill / Invoice Details</strong>
+          <div class="queue-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="invFillExample">Load Example</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="invClearAll">Clear Form</button>
+          </div>
+        </div>
+
         <div class="options-grid">
-          <div class="field"><label>Invoice #</label><input type="text" id="inv_no" value="INV-2026-001" /></div>
+          <div class="field"><label>Invoice #</label><input type="text" id="inv_no" value="" placeholder="e.g. INV-2026-001" /></div>
           <div class="field"><label>Invoice Date</label><input type="text" id="inv_date" value="${today}" /></div>
           <div class="field"><label>Currency</label>
             <select id="inv_cur">
@@ -549,55 +572,208 @@
               <option value="£">GBP (£)</option>
             </select>
           </div>
-          <div class="field"><label>Tax / GST (%)</label><input type="number" id="inv_tax" value="18" min="0" max="50" step="0.5" /></div>
-          <div class="field"><label>From (Your Business)</label><input type="text" id="inv_from" value="Rahul Logistics" /></div>
-          <div class="field"><label>Bill To (Client Name)</label><input type="text" id="inv_to" value="Saurashtra Enviro Projects Pvt Ltd" /></div>
-          <div class="field"><label>Your Address</label><input type="text" id="inv_from_addr" value="Indra Jyoti Colony, Katni" /></div>
-          <div class="field"><label>Client Address</label><input type="text" id="inv_to_addr" value="Ring Road, Surat" /></div>
+          <div class="field">
+            <label>Default GST Rate (%)</label>
+            <div class="gst-preset-bar" id="invGstPresets">
+              ${GST_PRESETS.map((r) => `<button type="button" class="preset-btn${r === 18 ? " active" : ""}" data-gst="${r}">${r}%</button>`).join("")}
+              <input type="number" id="inv_tax" value="18" min="0" max="100" step="0.1" title="Enter custom GST %" placeholder="Custom %" class="gst-custom-inp" />
+            </div>
+          </div>
+          <div class="field"><label>From (Your Business)</label><input type="text" id="inv_from" value="" placeholder="e.g. Apex Enterprises" /></div>
+          <div class="field"><label>Your GSTIN (optional)</label><input type="text" id="inv_from_gstin" value="" placeholder="e.g. 27ABCDE1234F1Z5" /></div>
+          <div class="field"><label>Your Address</label><input type="text" id="inv_from_addr" value="" placeholder="e.g. 12 MG Road, Pune" /></div>
+          <div class="field"><label>Bill To (Client Name)</label><input type="text" id="inv_to" value="" placeholder="e.g. Horizon Traders" /></div>
+          <div class="field"><label>Client GSTIN (optional)</label><input type="text" id="inv_to_gstin" value="" placeholder="e.g. 24XYZAB5678G1Z2" /></div>
+          <div class="field"><label>Client Address</label><input type="text" id="inv_to_addr" value="" placeholder="e.g. 45 Ring Road, Ahmedabad" /></div>
         </div>
 
-        <div style="margin-top:18px">
+        <div style="margin-top:20px">
           <div class="card-top-row">
-            <strong>Line Items</strong>
+            <strong>Line Items (Qty · Rate · Taxable · GST % · Total)</strong>
             <button type="button" class="btn btn-secondary btn-sm" id="invAddItem">+ Add Item</button>
+          </div>
+          <div class="inv-items-header">
+            <span>Description</span>
+            <span>Qty</span>
+            <span>Rate</span>
+            <span>GST %</span>
+            <span>Taxable</span>
+            <span>Total</span>
+            <span></span>
           </div>
           <div id="invItemsList" class="inv-items-list"></div>
         </div>
 
-        <div class="inv-summary-bar">
-          <div>Subtotal: <strong id="invSub">₹0</strong></div>
-          <div>Tax: <strong id="invTaxAmt">₹0</strong></div>
-          <div>Grand Total: <strong id="invGrand" style="color:var(--brand)">₹0</strong></div>
+        <div class="options-grid" style="margin-top:14px">
+          <div class="field"><label>Discount (%)</label><input type="number" id="inv_disc" value="0" min="0" max="100" step="0.5" /></div>
+          <div class="field"><label>Amount Paid / Advance</label><input type="number" id="inv_paid" value="0" min="0" step="any" /></div>
+          <div class="field"><label>Notes / Payment Terms</label><input type="text" id="inv_notes" value="" placeholder="e.g. Payment due within 15 days." /></div>
         </div>
 
-        <div class="field" style="margin-top:12px">
-          <label>Notes / Payment Terms</label>
-          <input type="text" id="inv_notes" value="Thank you for your business. Payment due within 15 days." />
+        <div class="inv-summary-bar">
+          <div>Taxable Total: <strong id="invTaxable">₹0.00</strong></div>
+          <div>Total GST: <strong id="invTaxAmt">₹0.00</strong></div>
+          <div>Grand Total: <strong id="invGrand">₹0.00</strong></div>
+          <div>Total Balance: <strong id="invBalance" style="color:var(--brand);font-size:1.05rem">₹0.00</strong></div>
         </div>
 
         <div class="result-action-group" style="margin-top:16px">
+          <button type="button" class="btn btn-secondary" id="invPreviewBtn">👁 Preview Bill</button>
           <button type="button" class="btn btn-primary" id="invGenBtn">Generate Invoice PDF</button>
           <a id="invDlLink" class="btn-download-unique hidden" href="#" download>
+            <span class="dl-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" width="17" height="17">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </span>
             <span class="dl-text-wrap"><span class="dl-label">Download Invoice PDF</span><span class="dl-sub" id="invSizeTag">Ready</span></span>
           </a>
         </div>
         <div class="alert-error hidden" id="invErr"></div>
       </div>
+
+      <!-- Live Printable Bill Preview Card -->
+      <div class="card inv-preview-card hidden" id="invPreviewCard">
+        <div class="card-top-row" style="margin-bottom:12px">
+          <strong>Live Bill Preview</strong>
+          <button type="button" class="btn btn-ghost btn-sm" id="invHidePreviewBtn">Hide Preview</button>
+        </div>
+        <div class="inv-paper" id="invPaperPreview"></div>
+      </div>
     `;
 
     const items = [
-      { desc: "Transportation Services", qty: 1, rate: 25000 },
-      { desc: "Loading & Handling Charges", qty: 2, rate: 1500 },
+      { desc: "", qty: 1, rate: 0, gst_mode: "18", gst_percent: 18 },
     ];
 
-    function calcTotals() {
+    function fmtMoney(val, cur) {
+      const num = Number(val) || 0;
+      return `${cur}${num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function computeSummary() {
       const cur = container.querySelector("#inv_cur").value;
-      const tax = Math.max(0, Number(container.querySelector("#inv_tax").value) || 0);
-      const sub = items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
-      const tAmt = sub * (tax / 100);
-      container.querySelector("#invSub").textContent = fmtCurrency(sub, cur);
-      container.querySelector("#invTaxAmt").textContent = fmtCurrency(tAmt, cur);
-      container.querySelector("#invGrand").textContent = fmtCurrency(sub + tAmt, cur);
+      const discPct = Math.max(0, Math.min(100, Number(container.querySelector("#inv_disc").value) || 0));
+      const paid = Math.max(0, Number(container.querySelector("#inv_paid").value) || 0);
+
+      let totalTaxable = 0;
+      let totalGst = 0;
+      const slabMap = {};
+
+      const computedItems = items.map((it) => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const rate = Math.max(0, Number(it.rate) || 0);
+        const gstPct = Math.max(0, Number(it.gst_percent) || 0);
+        const taxable = qty * rate;
+        const taxableNet = taxable * (1 - discPct / 100);
+        const gstAmt = taxableNet * (gstPct / 100);
+        const rowTotal = taxableNet + gstAmt;
+
+        totalTaxable += taxable;
+        totalGst += gstAmt;
+        if (gstPct > 0) {
+          slabMap[gstPct] = (slabMap[gstPct] || 0) + gstAmt;
+        }
+        return { ...it, qty, rate, gstPct, taxable, gstAmt, rowTotal };
+      });
+
+      const discAmt = totalTaxable * (discPct / 100);
+      const netTaxable = totalTaxable - discAmt;
+      const grandTotal = netTaxable + totalGst;
+      const balance = Math.max(0, grandTotal - paid);
+
+      return { cur, discPct, discAmt, paid, totalTaxable, netTaxable, totalGst, grandTotal, balance, slabMap, computedItems };
+    }
+
+    function updatePreview() {
+      const prevCard = container.querySelector("#invPreviewCard");
+      if (prevCard.classList.contains("hidden")) return;
+
+      const s = computeSummary();
+      const invNo = container.querySelector("#inv_no").value.trim() || "INV-001";
+      const invDate = container.querySelector("#inv_date").value.trim() || today;
+      const fromName = container.querySelector("#inv_from").value.trim() || "Your Business Name";
+      const fromGstin = container.querySelector("#inv_from_gstin").value.trim();
+      const fromAddr = container.querySelector("#inv_from_addr").value.trim();
+      const toName = container.querySelector("#inv_to").value.trim() || "Client Name";
+      const toGstin = container.querySelector("#inv_to_gstin").value.trim();
+      const toAddr = container.querySelector("#inv_to_addr").value.trim();
+      const notes = container.querySelector("#inv_notes").value.trim();
+
+      const slabRows = Object.keys(s.slabMap)
+        .sort((a, b) => Number(a) - Number(b))
+        .map((k) => `<div class="inv-p-sum-row"><span>GST @ ${k}%</span><span>${fmtMoney(s.slabMap[k], s.cur)}</span></div>`)
+        .join("");
+
+      container.querySelector("#invPaperPreview").innerHTML = `
+        <div class="inv-p-head">
+          <div>
+            <h3>${fromName}</h3>
+            ${fromGstin ? `<div><strong>GSTIN:</strong> ${fromGstin}</div>` : ""}
+            ${fromAddr ? `<div>${fromAddr}</div>` : ""}
+          </div>
+          <div style="text-align:right">
+            <div class="inv-p-badge">TAX INVOICE</div>
+            <div><strong>#${invNo}</strong></div>
+            <div>Date: ${invDate}</div>
+          </div>
+        </div>
+        <div class="inv-p-billto">
+          <div class="inv-p-lbl">BILL TO</div>
+          <strong>${toName}</strong>
+          ${toGstin ? `<div>GSTIN: ${toGstin}</div>` : ""}
+          ${toAddr ? `<div>${toAddr}</div>` : ""}
+        </div>
+        <table class="inv-p-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Taxable</th><th class="r">GST %</th><th class="r">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${s.computedItems.map((it, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${it.desc || "Item"}</td>
+                <td class="r">${it.qty}</td>
+                <td class="r">${fmtMoney(it.rate, s.cur)}</td>
+                <td class="r">${fmtMoney(it.taxable, s.cur)}</td>
+                <td class="r">${it.gstPct}%</td>
+                <td class="r"><strong>${fmtMoney(it.rowTotal, s.cur)}</strong></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div class="inv-p-totals">
+          <div class="inv-p-sum-row"><span>Taxable Amount</span><span>${fmtMoney(s.totalTaxable, s.cur)}</span></div>
+          ${s.discPct > 0 ? `<div class="inv-p-sum-row"><span>Discount (${s.discPct}%)</span><span>- ${fmtMoney(s.discAmt, s.cur)}</span></div>` : ""}
+          ${slabRows}
+          <div class="inv-p-sum-row"><strong>Grand Total</strong><strong>${fmtMoney(s.grandTotal, s.cur)}</strong></div>
+          ${s.paid > 0 ? `<div class="inv-p-sum-row"><span>Amount Paid</span><span>- ${fmtMoney(s.paid, s.cur)}</span></div>` : ""}
+          <div class="inv-p-sum-row inv-p-balance"><strong>Total Balance</strong><strong>${fmtMoney(s.balance, s.cur)}</strong></div>
+        </div>
+        ${notes ? `<div class="inv-p-notes"><strong>Notes:</strong> ${notes}</div>` : ""}
+      `;
+    }
+
+    function calcTotals() {
+      const s = computeSummary();
+      container.querySelector("#invTaxable").textContent = fmtMoney(s.netTaxable, s.cur);
+      container.querySelector("#invTaxAmt").textContent = fmtMoney(s.totalGst, s.cur);
+      container.querySelector("#invGrand").textContent = fmtMoney(s.grandTotal, s.cur);
+      container.querySelector("#invBalance").textContent = fmtMoney(s.balance, s.cur);
+
+      // Update per-row live Taxable & Total cells
+      const rows = container.querySelectorAll(".inv-item-row");
+      rows.forEach((row, idx) => {
+        const it = s.computedItems[idx];
+        if (!it) return;
+        const taxCell = row.querySelector("[data-cell='taxable']");
+        const totCell = row.querySelector("[data-cell='total']");
+        if (taxCell) taxCell.textContent = fmtMoney(it.taxable, s.cur);
+        if (totCell) totCell.textContent = fmtMoney(it.rowTotal, s.cur);
+      });
+      updatePreview();
     }
 
     function renderItems() {
@@ -606,18 +782,54 @@
       items.forEach((it, idx) => {
         const row = document.createElement("div");
         row.className = "inv-item-row";
+        const isPreset = GST_PRESETS.includes(Number(it.gst_percent)) && it.gst_mode !== "custom";
+        const selVal = isPreset ? String(Number(it.gst_percent)) : "custom";
+
         row.innerHTML = `
-          <input type="text" value="${it.desc}" placeholder="Item description" data-k="desc" />
+          <input type="text" value="${it.desc}" placeholder="e.g. Service / Product name" data-k="desc" />
           <input type="number" value="${it.qty}" min="0" step="any" placeholder="Qty" data-k="qty" />
-          <input type="number" value="${it.rate}" min="0" step="any" placeholder="Rate" data-k="rate" />
+          <input type="number" value="${it.rate || ""}" min="0" step="any" placeholder="0.00" data-k="rate" />
+          <div class="inv-gst-cell">
+            <select data-k="gst_mode">
+              ${GST_PRESETS.map((r) => `<option value="${r}"${selVal === String(r) ? " selected" : ""}>${r}%</option>`).join("")}
+              <option value="custom"${selVal === "custom" ? " selected" : ""}>Custom</option>
+            </select>
+            <input type="number" class="${selVal === "custom" ? "" : "hidden"}" value="${it.gst_percent}" min="0" max="100" step="0.1" placeholder="%" data-k="gst_custom" />
+          </div>
+          <div class="inv-calc-cell" data-cell="taxable">0.00</div>
+          <div class="inv-calc-cell strong" data-cell="total">0.00</div>
           <button type="button" class="mini-btn del" title="Delete item">✕</button>
         `;
-        row.querySelectorAll("input").forEach((inp) => {
+
+        const gstSel = row.querySelector("[data-k='gst_mode']");
+        const gstInp = row.querySelector("[data-k='gst_custom']");
+
+        gstSel.addEventListener("change", () => {
+          if (gstSel.value === "custom") {
+            it.gst_mode = "custom";
+            gstInp.classList.remove("hidden");
+            gstInp.focus();
+          } else {
+            it.gst_mode = gstSel.value;
+            it.gst_percent = Number(gstSel.value);
+            gstInp.value = it.gst_percent;
+            gstInp.classList.add("hidden");
+          }
+          calcTotals();
+        });
+
+        gstInp.addEventListener("input", () => {
+          it.gst_percent = Math.max(0, Number(gstInp.value) || 0);
+          calcTotals();
+        });
+
+        row.querySelectorAll("input[data-k='desc'], input[data-k='qty'], input[data-k='rate']").forEach((inp) => {
           inp.addEventListener("input", () => {
-            it[inp.dataset.k] = inp.dataset.k === "desc" ? inp.value : Number(inp.value) || 0;
+            it[inp.dataset.k] = inp.dataset.k === "desc" ? inp.value : Math.max(0, Number(inp.value) || 0);
             calcTotals();
           });
         });
+
         row.querySelector("button").addEventListener("click", () => {
           if (items.length > 1) {
             items.splice(idx, 1);
@@ -629,12 +841,99 @@
       calcTotals();
     }
 
-    container.querySelector("#invAddItem").addEventListener("click", () => {
-      items.push({ desc: "New Item", qty: 1, rate: 0 });
+    // Global GST preset bar updates default + applies to items
+    const presetBar = container.querySelector("#invGstPresets");
+    const globalGstInp = container.querySelector("#inv_tax");
+    presetBar.querySelectorAll("button[data-gst]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.gst);
+        globalGstInp.value = val;
+        presetBar.querySelectorAll("button[data-gst]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        items.forEach((it) => {
+          it.gst_mode = String(val);
+          it.gst_percent = val;
+        });
+        renderItems();
+      });
+    });
+
+    globalGstInp.addEventListener("input", () => {
+      const val = Math.max(0, Number(globalGstInp.value) || 0);
+      presetBar.querySelectorAll("button[data-gst]").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.gst) === val);
+      });
+      const isPreset = GST_PRESETS.includes(val);
+      items.forEach((it) => {
+        it.gst_mode = isPreset ? String(val) : "custom";
+        it.gst_percent = val;
+      });
       renderItems();
     });
-    container.querySelector("#inv_cur").addEventListener("change", calcTotals);
-    container.querySelector("#inv_tax").addEventListener("input", calcTotals);
+
+    container.querySelector("#invAddItem").addEventListener("click", () => {
+      const defGst = Math.max(0, Number(globalGstInp.value) || 0);
+      items.push({
+        desc: "",
+        qty: 1,
+        rate: 0,
+        gst_mode: GST_PRESETS.includes(defGst) ? String(defGst) : "custom",
+        gst_percent: defGst,
+      });
+      renderItems();
+    });
+
+    container.querySelector("#invFillExample").addEventListener("click", () => {
+      container.querySelector("#inv_no").value = "INV-2026-101";
+      container.querySelector("#inv_from").value = "Apex Business Solutions";
+      container.querySelector("#inv_from_gstin").value = "27AABCU9603R1ZM";
+      container.querySelector("#inv_from_addr").value = "12 MG Road, Pune";
+      container.querySelector("#inv_to").value = "Horizon Retail Pvt Ltd";
+      container.querySelector("#inv_to_gstin").value = "24AAACR5055K1Z1";
+      container.querySelector("#inv_to_addr").value = "45 Ring Road, Surat";
+      container.querySelector("#inv_notes").value = "Thank you for your business. Payment due within 15 days.";
+      container.querySelector("#inv_paid").value = "5000";
+      items.length = 0;
+      items.push(
+        { desc: "Software Consulting", qty: 1, rate: 20000, gst_mode: "18", gst_percent: 18 },
+        { desc: "Printed Packaging Material", qty: 10, rate: 450, gst_mode: "5", gst_percent: 5 }
+      );
+      renderItems();
+    });
+
+    container.querySelector("#invClearAll").addEventListener("click", () => {
+      ["#inv_no", "#inv_from", "#inv_from_gstin", "#inv_from_addr", "#inv_to", "#inv_to_gstin", "#inv_to_addr", "#inv_notes"].forEach((s) => {
+        container.querySelector(s).value = "";
+      });
+      container.querySelector("#inv_disc").value = "0";
+      container.querySelector("#inv_paid").value = "0";
+      container.querySelector("#invDlLink").classList.add("hidden");
+      items.length = 0;
+      items.push({ desc: "", qty: 1, rate: 0, gst_mode: "18", gst_percent: 18 });
+      renderItems();
+    });
+
+    ["#inv_cur", "#inv_disc", "#inv_paid"].forEach((sel) => {
+      container.querySelector(sel).addEventListener("input", calcTotals);
+      container.querySelector(sel).addEventListener("change", calcTotals);
+    });
+    ["#inv_no", "#inv_date", "#inv_from", "#inv_from_gstin", "#inv_from_addr", "#inv_to", "#inv_to_gstin", "#inv_to_addr", "#inv_notes"].forEach((sel) => {
+      container.querySelector(sel).addEventListener("input", updatePreview);
+    });
+
+    container.querySelector("#invPreviewBtn").addEventListener("click", () => {
+      const card = container.querySelector("#invPreviewCard");
+      const wasHidden = card.classList.toggle("hidden");
+      container.querySelector("#invPreviewBtn").textContent = wasHidden ? "👁 Preview Bill" : "Hide Preview";
+      if (!wasHidden) {
+        updatePreview();
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+    container.querySelector("#invHidePreviewBtn").addEventListener("click", () => {
+      container.querySelector("#invPreviewCard").classList.add("hidden");
+      container.querySelector("#invPreviewBtn").textContent = "👁 Preview Bill";
+    });
 
     container.querySelector("#invGenBtn").addEventListener("click", async () => {
       const err = container.querySelector("#invErr");
@@ -644,16 +943,25 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            invoice_no: container.querySelector("#inv_no").value,
+            invoice_no: container.querySelector("#inv_no").value || "INV-001",
             invoice_date: container.querySelector("#inv_date").value,
             currency: container.querySelector("#inv_cur").value,
-            tax_percent: Number(container.querySelector("#inv_tax").value) || 0,
-            from_name: container.querySelector("#inv_from").value,
+            tax_percent: Number(globalGstInp.value) || 0,
+            discount_percent: Number(container.querySelector("#inv_disc").value) || 0,
+            amount_paid: Number(container.querySelector("#inv_paid").value) || 0,
+            from_name: container.querySelector("#inv_from").value || "Seller / Business",
+            from_gstin: container.querySelector("#inv_from_gstin").value,
             from_address: container.querySelector("#inv_from_addr").value,
-            to_name: container.querySelector("#inv_to").value,
+            to_name: container.querySelector("#inv_to").value || "Customer",
+            to_gstin: container.querySelector("#inv_to_gstin").value,
             to_address: container.querySelector("#inv_to_addr").value,
             notes: container.querySelector("#inv_notes").value,
-            items,
+            items: items.map((it) => ({
+              desc: it.desc,
+              qty: Number(it.qty) || 0,
+              rate: Number(it.rate) || 0,
+              gst_percent: Number(it.gst_percent) || 0,
+            })),
           }),
         });
         const data = await resp.json();
