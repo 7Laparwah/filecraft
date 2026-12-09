@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileCraft — Free PDF to Excel, Image Compressor, Remove Background &amp; Business Tools</title>
+  <meta name="description" content="FileCraft offers 24 free document, image, finance, and business tools: PDF to Excel, Excel to PDF, Image to PDF, PDF to JPG, Remove Background, Image &amp; PDF Compressor, Merge/Split PDF, SIP &amp; EMI Calculators, Invoice &amp; QR Code Generator. Fast, private, no watermark." />
+  <meta name="keywords" content="FileCraft, pdf to excel, excel to pdf, image to pdf, pdf to jpg, image compressor, pdf compressor, remove background, merge pdf, split pdf, word to pdf, sip calculator, emi calculator, invoice generator, qr code generator" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FileCraft" />
+  <meta property="og:title" content="FileCraft — Free Document, Image, Finance &amp; Business Tools" />
+  <meta property="og:description" content="Convert PDF to Excel, compress images &amp; PDFs, remove backgrounds, calculate SIP/EMI, and create invoices or QR codes free with zero watermarks." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="FileCraft — Free Document &amp; Image Toolkit" />
+  <meta name="twitter:description" content="24 free tools for PDF, Excel, Images, Finance &amp; Business. No sign-up, no watermark." />
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css?v=8" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FileCraft",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free online suite of 24 tools including PDF to Excel, Excel to PDF, Image to PDF, PDF to JPG, Remove Background, Image & PDF Compressor, Merge/Split PDF, SIP/EMI Calculators, Invoice PDF Generator, and QR Code Generator."
+  }
+  </script>
+</head>
+<body>
+  <!-- Mobile Backdrop for Sidebar Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+  <div class="layout-shell">
+    <!-- Persistent Left Sidebar (272px on desktop) -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Sidebar">
+      <div class="sidebar-brand">
+        <a href="#home" class="brand-link" id="brandHomeLink">
+          <div class="brand-mark" aria-hidden="true">
+            <!-- Custom FileCraft Prism & Sheet Logo -->
+            <svg viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="fcLogoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3a3fe6"/>
+                  <stop offset="55%" stop-color="#5b5ef7"/>
+                  <stop offset="100%" stop-color="#7c3aed"/>
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="9" fill="url(#fcLogoGrad)"/>
+              <path d="M9.5 9A1.5 1.5 0 0 1 11 7.5h6.5l5 5V22.5A1.5 1.5 0 0 1 21 24H11a1.5 1.5 0 0 1-1.5-1.5V9Z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M17 7.5V13h5.5" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M12.5 17.5h7M12.5 20.5h4.5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FileCraft</span>
+            <span class="brand-tag">.app</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <div class="sidebar-search-wrap">
+        <button type="button" class="search-trigger" id="cmdSearchBtn">
+          <span class="search-trigger-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span>Search tools</span>
+          </span>
+          <span class="keycaps"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-section-label">MAIN</div>
+        <nav class="nav-list" id="mainNav">
+          <button type="button" class="nav-pill active" data-view="home">
+            <span class="nav-pill-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+              </svg>
+              <span>Home</span>
+            </span>
+          </button>
+          <button type="button" class="nav-pill" data-view="all">
+            <span class="nav-pill-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+              <span>All tools</span>
+            </span>
+            <span class="nav-count" id="allToolsCount">13</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="favorites">
+            <span class="nav-pill-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              <span>Favorites</span>
+            </span>
+            <span class="nav-count" id="favCount">0</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="recent">
+            <span class="nav-pill-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+              <span>Recent</span>
+            </span>
+            <span class="nav-count" id="recentCount">0</span>
+          </button>
+        </nav>
+
+        <div class="nav-section-label">CATEGORIES</div>
+        <nav class="nav-list" id="categoryNav"></nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-badge">
+          <span class="status-dot" id="serverDot"></span>
+          <span id="serverStatus">100% local. Zero cloud.</span>
+        </div>
+        <div class="sidebar-bottom-actions">
+          <button type="button" class="icon-square-btn" id="themeToggleBtn" title="Toggle light / dark theme" aria-label="Toggle theme">
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Utility Bar -->
+      <header class="utility-bar">
+        <div class="utility-left">
+          <button type="button" class="mobile-hamburger" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+
+          <a href="#home" class="mobile-brand" id="mobileBrandLink">
+            <span class="mobile-brand-dot"></span>
+            <span>FileCraft</span>
+          </a>
+
+          <!-- Home Shortcuts -->
+          <div class="shortcut-hints" id="shortcutHints">
+            <span><kbd>Ctrl</kbd><kbd>K</kbd> search</span>
+            <span><kbd>Ctrl</kbd><kbd>O</kbd> open file</span>
+            <span><kbd>Ctrl</kbd><kbd>V</kbd> paste</span>
+          </div>
+
+          <!-- Tool Breadcrumb -->
+          <nav class="breadcrumb hidden" id="breadcrumb" aria-label="Breadcrumb"></nav>
+        </div>
+
+        <div class="utility-right">
+          <span class="live-pill" id="liveUsersPill" title="Live active users right now">
+            <span class="live-dot pulse-live"></span>
+            <span id="liveUsersText">1 live</span>
+          </span>
+          <button type="button" class="btn-outline-sm" id="topBrowseBtn">All tools</button>
+          <button type="button" class="mobile-search-btn" id="mobileSearchBtn" aria-label="Search tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="container-x page-content">
+
+        <!-- VIEW 1: HOMEPAGE -->
+        <section id="homeView">
+          <div class="hero-grid">
+            <div class="hero-left">
+              <div class="hero-pills-row">
+                <div class="hero-status-pill">
+                  <span class="live-dot"></span>
+                  <span>FileCraft · fast &amp; private</span>
+                </div>
+                <div class="hero-status-pill live-counter-pill" id="heroLivePill">
+                  <span class="live-dot pulse-live"></span>
+                  <span id="heroLiveText">1 live user</span>
+                </div>
+              </div>
+
+              <h1 class="hero-display">
+                <span class="hero-line-1">Smart file tools.</span>
+                <span class="hero-line-2">Your docs <span class="brand-highlight">never leave PC.</span></span>
+              </h1>
+
+              <p class="hero-lead">
+                PDFs. Excel. Word. Images. <strong>Everything runs cleanly on your local machine</strong>, with exact layout conversion and zero cloud limits.
+              </p>
+              <p class="hero-sub">
+                24 essential tools to convert, compress, remove backgrounds, calculate SIP/EMI, and generate invoices or QR codes. No sign-up, no watermark.
+              </p>
+            </div>
+
+            <!-- Interactive Hero Motion Showcase Card -->
+            <div class="hero-right">
+              <div class="hero-visual-card">
+                <div class="hero-visual-head">
+                  <span class="hv-badge">LOCAL ENGINE</span>
+                  <span class="hv-status">Layout-Exact Pipeline</span>
+                </div>
+                <svg viewBox="0 0 340 175" class="hero-motion-svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="beamLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#3a3fe6" stop-opacity="0.15"/>
+                      <stop offset="50%" stop-color="#3a3fe6" stop-opacity="1"/>
+                      <stop offset="100%" stop-color="#0f9d58" stop-opacity="0.25"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="170" cy="88" r="70" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="5 5" class="spin-orbit"/>
+                  <g class="float-left">
+                    <rect x="20" y="34" width="96" height="108" rx="14" fill="var(--bg-elev)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                    <rect x="33" y="47" width="32" height="15" rx="4" fill="#e5484d"/>
+                    <text x="49" y="57.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700" font-family="sans-serif">PDF</text>
+                    <rect x="33" y="72" width="70" height="6" rx="3" fill="var(--bg-muted)"/>
+                    <rect x="33" y="85" width="54" height="6" rx="3" fill="var(--bg-muted)"/>
+                    <rect x="33" y="98" width="66" height="6" rx="3" fill="var(--bg-muted)"/>
+                    <rect x="33" y="114" width="70" height="16" rx="5" fill="var(--brand-soft)" stroke="var(--brand-line)"/>
+                  </g>
+
+                  <path d="M122 88 H218" stroke="url(#beamLine)" stroke-width="2.5" stroke-dasharray="6 6" class="beam-dash"/>
+                  <circle cx="170" cy="88" r="14" fill="var(--brand-bg)" class="hub-pulse"/>
+                  <path d="M165 88h10M171 83.5l4.5 4.5-4.5 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                  <g class="float-right">
+                    <rect x="224" y="34" width="96" height="108" rx="14" fill="var(--bg-elev)" stroke="var(--brand-line)" stroke-width="1.5"/>
+                    <rect x="237" y="47" width="38" height="15" rx="4" fill="#0f9d58"/>
+                    <text x="256" y="57.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700" font-family="sans-serif">XLSX</text>
+                    <rect x="237" y="71" width="32" height="13" rx="3" fill="var(--bg-subtle)" stroke="var(--border)"/>
+                    <rect x="273" y="71" width="34" height="13" rx="3" fill="var(--bg-subtle)" stroke="var(--border)"/>
+                    <rect x="237" y="88" width="32" height="13" rx="3" fill="var(--bg-subtle)" stroke="var(--border)"/>
+                    <rect x="273" y="88" width="34" height="13" rx="3" fill="var(--bg-subtle)" stroke="var(--border)"/>
+                    <rect x="237" y="105" width="32" height="13" rx="3" fill="var(--bg-subtle)" stroke="var(--border)"/>
+                    <rect x="273" y="105" width="34" height="13" rx="3" fill="var(--bg-subtle)" stroke="var(--border)"/>
+                    <rect x="237" y="122" width="70" height="10" rx="3" fill="rgba(15,157,88,0.18)"/>
+                  </g>
+                </svg>
+                <div class="hero-visual-foot">
+                  <span>✓ Tally &amp; Ledger Ready</span>
+                  <span>✓ Exact Target KB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Universal Hero Dropzone -->
+          <div class="hero-drop dash dash-lg" id="heroDropzone" tabindex="0" role="button" aria-label="Drop any file to see matching tools">
+            <input type="file" id="heroFileInput" hidden />
+            <div class="hero-drop-top">
+              <div class="icon-tile-accent tile-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="26" height="26">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </div>
+              <span class="drop-kicker">DROP ANYWHERE</span>
+            </div>
+
+            <h2 class="hero-drop-title">Drop any file</h2>
+            <p class="hero-drop-sub">We'll instantly match the best tools and load your file right in.</p>
+
+            <div class="format-chips">
+              <span>PDF</span><span>XLSX</span><span>CSV</span><span>JPG</span><span>PNG</span><span>WEBP</span><span>DOCX</span><span>TXT</span><span>MD</span>
+            </div>
+
+            <div class="hero-drop-actions">
+              <button type="button" class="btn btn-primary" id="heroChooseBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Choose file</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="heroPasteBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                  <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                </svg>
+                <span>Paste</span>
+                <span class="keycaps"><kbd>Ctrl</kbd><kbd>V</kbd></span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="heroSearchToolsBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <span>Search 24 tools</span>
+              </button>
+            </div>
+
+            <div class="hero-drop-note">
+              <span class="live-dot"></span>
+              <span>Nothing leaves this device. Files are processed locally by your Python engine.</span>
+            </div>
+          </div>
+
+          <!-- Smart File Detection Picker (shows when a file is dropped on homepage) -->
+          <div class="card smart-match-card hidden" id="smartMatchCard">
+            <div class="smart-match-head">
+              <div>
+                <strong id="smartMatchFilename">file.pdf</strong>
+                <span class="muted-text" id="smartMatchMeta">Ready — pick what you want to do with this file:</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="smartMatchClose">Clear</button>
+            </div>
+            <div class="smart-match-pills" id="smartMatchPills"></div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="quick-actions-bar" id="quickActionsBar"></div>
+
+          <!-- Jump Back In (Recent) -->
+          <section class="section-block hidden" id="recentSection">
+            <div class="section-head">
+              <h2>Jump back in</h2>
+            </div>
+            <div class="recent-chips" id="recentChips"></div>
+          </section>
+
+          <!-- Popular / Most Used Tools -->
+          <section class="section-block">
+            <div class="section-head">
+              <h2>Most used</h2>
+              <button type="button" class="link-arrow" id="viewAllLink">All 24 tools →</button>
+            </div>
+            <div class="tools-grid-4" id="popularToolsGrid"></div>
+          </section>
+
+          <!-- Browse by Category -->
+          <section class="section-block">
+            <div class="section-head">
+              <h2>Browse 24 tools by category</h2>
+              <button type="button" class="link-arrow" id="searchAllLink">Search all →</button>
+            </div>
+            <div class="category-grid-3" id="categoryCardsGrid"></div>
+          </section>
+
+          <!-- Privacy & FAQ Split -->
+          <section class="section-block faq-split">
+            <div class="faq-left">
+              <h2>Private by design.<br/>Not by promise.</h2>
+              <p>
+                FileCraft processes your documents cleanly and securely. Unlike bloated PDF sites, your invoices, ledgers, and photos stay completely private.
+              </p>
+              <button type="button" class="btn btn-secondary" id="openFirstToolBtn">Try PDF to Excel →</button>
+            </div>
+            <div class="card faq-card" id="homeFaqList"></div>
+          </section>
+        </section>
+
+        <!-- VIEW 2: ALL TOOLS / SEARCH / FILTER -->
+        <section id="catalogView" class="hidden">
+          <div class="catalog-header">
+            <h1 id="catalogTitle">All Tools</h1>
+            <p id="catalogSubtitle">Browse, search, or star your favorite local document &amp; image tools.</p>
+          </div>
+
+          <div class="catalog-search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" id="catalogSearchInput" placeholder="Search tools — e.g. pdf to excel, compress, watermark, jpg..." autocomplete="off" />
+          </div>
+
+          <div class="catalog-filters">
+            <div class="filter-pills" id="catalogCatPills"></div>
+            <div class="catalog-meta-right">
+              <span class="muted-text" id="catalogResultCount">13 tools</span>
+            </div>
+          </div>
+
+          <div class="tools-grid-4" id="catalogGrid"></div>
+        </section>
+
+        <!-- VIEW 3: TOOL WORKSPACE -->
+        <section id="toolView" class="hidden">
+          <div class="tool-hero-header">
+            <div class="tool-hero-left">
+              <div class="icon-tile-accent tile-md" id="toolHeaderIcon"></div>
+              <div>
+                <h1 id="toolTitle">PDF to Excel</h1>
+                <p id="toolDesc">Extract layout-exact tables and ledgers into .xlsx spreadsheets.</p>
+              </div>
+            </div>
+            <div class="tool-hero-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="toolStarBtn">☆ Save</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="toolBackHomeBtn">← All tools</button>
+            </div>
+          </div>
+
+          <div class="trust-strip" id="trustStrip">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Never uploaded online
+            </span>
+            <span>✓ 100% free</span>
+            <span>✓ No watermark</span>
+            <span>✓ No sign-up</span>
+            <span>✓ Local Python engine</span>
+          </div>
+
+          <!-- Interactive Workspace (Finance Calculators & Business Tools) -->
+          <div id="interactiveWorkspace" class="hidden"></div>
+
+          <!-- Pre-file Empty Dropzone -->
+          <div class="tool-dropzone dash dash-lg" id="toolDropzone" tabindex="0" role="button" aria-label="Upload file for this tool">
+            <input type="file" id="toolFileInput" hidden />
+            <div class="icon-tile-accent tile-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h2 id="toolDropTitle">Drop files here or click to browse</h2>
+            <p class="tool-drop-accept" id="toolDropAccept">Accepted: .pdf</p>
+            <div class="tool-drop-reassure">
+              <span>🔒 Stays on this device</span>
+              <span>•</span>
+              <span>No watermark</span>
+              <span>•</span>
+              <span>Instant output</span>
+            </div>
+          </div>
+
+          <!-- Post-file 3-Card Workspace -->
+          <div class="workspace-stack hidden" id="workspaceStack">
+            <!-- Card 1: File Queue -->
+            <div class="card">
+              <div class="card-top-row">
+                <div>
+                  <strong id="queueTitle">Selected files</strong>
+                  <span class="muted-text" id="queuePrivacy">🔒 Processed locally on this PC</span>
+                </div>
+                <div class="queue-btns">
+                  <button type="button" class="btn btn-secondary btn-sm" id="addMoreBtn">+ Add more</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" id="clearFilesBtn" title="Delete file and reset">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </div>
+              <ul class="queue-list" id="fileList"></ul>
+            </div>
+
+            <!-- Card 2: Options -->
+            <div class="card" id="optionsCard">
+              <div class="card-section-title">Options</div>
+              <form id="toolOptionsForm" class="options-grid"></form>
+            </div>
+
+            <!-- Card 3: Action Bar -->
+            <div class="card action-card">
+              <div class="action-summary" id="actionSummary">1 file ready</div>
+              <div class="action-cta-wrap">
+                <span class="keycaps desktop-only"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
+                <button type="button" class="btn btn-primary" id="runBtn">
+                  <span class="btn-spinner hidden" id="btnSpinner"></span>
+                  <span id="runBtnText">Convert</span>
+                </button>
+              </div>
+              <div class="progress-shimmer hidden" id="progressBar"></div>
+            </div>
+          </div>
+
+          <div class="alert-error hidden" id="errorBox" role="alert"></div>
+
+          <!-- Result Card (Minimal & Clean) -->
+          <div class="card result-card hidden" id="resultCard">
+            <div class="result-top">
+              <div class="result-top-left">
+                <div class="result-check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="result-title-line">
+                    <strong id="resultFilename">output.xlsx</strong>
+                  </div>
+                  <div class="muted-text" id="resultSubNote">Done in 0.4s · 5.8 KB</div>
+                </div>
+              </div>
+
+              <div class="result-action-group">
+                <button type="button" class="btn-details-toggle hidden" id="toggleDetailsBtn">Details ▾</button>
+                <button type="button" class="btn btn-danger-soft" id="resetBtn" title="Delete current document and process a new one">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                  <span>Delete / New</span>
+                </button>
+                <a id="downloadLink" class="btn-download-unique" href="#" download>
+                  <span class="dl-icon-wrap" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" width="17" height="17">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                  </span>
+                  <span class="dl-text-wrap">
+                    <span class="dl-label">Download File</span>
+                    <span class="dl-sub" id="dlSizeTag">Ready</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Size Savings Bars (Only shown for Compressors) -->
+            <div class="savings-bars hidden" id="savingsBars">
+              <div class="bar-row">
+                <span class="bar-label">Original</span>
+                <div class="bar-track"><div class="bar-fill orig" id="origBarFill"></div></div>
+                <strong class="bar-val" id="origSizeVal">0 KB</strong>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Result</span>
+                <div class="bar-track"><div class="bar-fill out" id="outBarFill"></div></div>
+                <strong class="bar-val" id="outSizeVal">0 KB</strong>
+              </div>
+              <div class="savings-note hidden" id="savedBadge"></div>
+            </div>
+
+            <!-- Collapsible Technical Details (Hidden by default) -->
+            <div class="stats-grid hidden" id="statsGrid"></div>
+
+            <!-- Single-Image Before/After Comparison Slider -->
+            <div class="diff-wrap hidden" id="diffWrap">
+              <div class="diff-header">
+                <strong>Before / After Preview</strong>
+                <span class="muted-text">Drag slider to compare original vs compressed</span>
+              </div>
+              <div class="diff-stage" id="diffStage">
+                <img id="diffOrigImg" alt="Original preview" />
+                <div class="diff-overlay" id="diffOverlay">
+                  <img id="diffResultImg" alt="Compressed preview" />
+                </div>
+                <div class="diff-divider" id="diffDivider"></div>
+                <span class="diff-badge left">Original</span>
+                <span class="diff-badge right">Result</span>
+                <input type="range" min="0" max="100" value="50" id="diffSlider" aria-label="Compare original and result" />
+              </div>
+            </div>
+
+            <!-- Multi-page / Multi-image Preview Grid -->
+            <div class="preview-grid hidden" id="previewGrid"></div>
+          </div>
+
+          <!-- How-to-Use 3 Steps -->
+          <section class="section-block">
+            <div class="section-head">
+              <h2 id="howToTitle">How to use</h2>
+            </div>
+            <div class="steps-grid-3" id="howToGrid"></div>
+          </section>
+
+          <!-- More Related Tools -->
+          <section class="section-block">
+            <div class="section-head">
+              <h2>More tools</h2>
+              <button type="button" class="link-arrow" id="moreToolsAllBtn">All 24 tools →</button>
+            </div>
+            <div class="tools-grid-4" id="relatedToolsGrid"></div>
+          </section>
+        </section>
+
+        <!-- Global Footer with FileCraft Brand & Copyright -->
+        <footer class="site-footer">
+          <div class="footer-grid">
+            <div class="footer-brand-col">
+              <div class="footer-tagline">Your files. Your craft. <span class="tilt-badge">⚡</span></div>
+              <p class="footer-desc">
+                FileCraft is your all-in-one document, image &amp; business suite — convert PDFs to Excel/Word, remove backgrounds, compress files, and generate invoices or QR codes cleanly.
+              </p>
+              <div class="footer-copy">
+                &copy; 2026 <strong>FileCraft</strong> · All Rights Reserved · 100% Free · No Watermark
+              </div>
+            </div>
+
+            <div class="footer-links-col">
+              <div class="footer-col-title">POPULAR</div>
+              <button type="button" data-jump="pdf-to-excel">PDF to Excel</button>
+              <button type="button" data-jump="excel-to-pdf">Excel to PDF</button>
+              <button type="button" data-jump="image-to-pdf">Image to PDF</button>
+              <button type="button" data-jump="pdf-to-jpg">PDF to JPG / PNG</button>
+            </div>
+
+            <div class="footer-links-col">
+              <div class="footer-col-title">COMPRESS &amp; PDF</div>
+              <button type="button" data-jump="compress-image">Image Compressor</button>
+              <button type="button" data-jump="compress-pdf">PDF Compressor</button>
+              <button type="button" data-jump="merge-pdf">Merge PDF</button>
+              <button type="button" data-jump="split-pdf">Split PDF</button>
+            </div>
+
+            <div class="footer-links-col">
+              <div class="footer-col-title">FINANCE &amp; BUSINESS</div>
+              <button type="button" data-jump="remove-background">Remove Background</button>
+              <button type="button" data-jump="sip-calculator">SIP &amp; EMI Calculators</button>
+              <button type="button" data-jump="invoice-generator">Invoice Generator</button>
+              <button type="button" data-jump="qr-generator">QR Code Generator</button>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div class="cmd-modal hidden" id="cmdModal" role="dialog" aria-modal="true" aria-label="Search tools">
+    <div class="cmd-backdrop" id="cmdBackdrop"></div>
+    <div class="cmd-dialog">
+      <div class="cmd-input-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="cmdInput" placeholder="Search FileCraft tools..." autocomplete="off" />
+        <button type="button" class="btn-esc" id="cmdCloseBtn">ESC</button>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+      <div class="cmd-footer">
+        <span>↑↓ navigate · ↵ open · 24 tools · nothing leaves your device</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/interactive_tools.js?v=8"></script>
+  <script src="/static/app.js?v=8"></script>
+</body>
+</html>
