@@ -1,0 +1,14 @@
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.12
+pymupdf>=1.25.0
+pdfplumber>=0.11.4
+openpyxl>=3.1.5
+reportlab>=4.2.5
+pypdf>=5.0.0
+python-docx>=1.1.2
+pillow>=11.0.0
+pandas>=2.2.0
+opencv-python-headless>=4.10.0
+numpy>=2.0.0
+qrcode>=8.0
