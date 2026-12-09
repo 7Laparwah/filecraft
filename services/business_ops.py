@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import io
+from collections import defaultdict
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -64,30 +65,33 @@ def generate_qr_code(
 
 
 def generate_invoice_pdf(payload: dict[str, Any]) -> tuple[bytes, str, dict[str, Any]]:
-    """Build a professionally styled PDF invoice from structured JSON data."""
+    """Build a professionally styled GST Tax Invoice PDF with Qty, Rate, Taxable, GST%, and Total Balance."""
     items = payload.get("items") or []
-    if not items:
-        raise ValueError("Please add at least one invoice line item.")
+    valid_items = [it for it in items if str(it.get("desc") or "").strip() or float(it.get("rate") or 0) > 0]
+    if not valid_items:
+        raise ValueError("Please enter at least one item description and rate.")
 
     currency = str(payload.get("currency") or "₹").strip()
     inv_no = str(payload.get("invoice_no") or "INV-001").strip()
     inv_date = str(payload.get("invoice_date") or "").strip()
     due_date = str(payload.get("due_date") or "").strip()
-    from_name = str(payload.get("from_name") or "Your Business").strip()
+    from_name = str(payload.get("from_name") or "Seller / Business").strip()
+    from_gstin = str(payload.get("from_gstin") or "").strip()
     from_addr = str(payload.get("from_address") or "").strip()
-    to_name = str(payload.get("to_name") or "Client").strip()
+    to_name = str(payload.get("to_name") or "Customer").strip()
+    to_gstin = str(payload.get("to_gstin") or "").strip()
     to_addr = str(payload.get("to_address") or "").strip()
     notes = str(payload.get("notes") or "").strip()
-    tax_pct = max(0.0, float(payload.get("tax_percent") or 0.0))
+    default_tax_pct = max(0.0, float(payload.get("tax_percent") or 0.0))
     discount_pct = max(0.0, min(100.0, float(payload.get("discount_percent") or 0.0)))
+    amount_paid = max(0.0, float(payload.get("amount_paid") or 0.0))
 
     def fmt_amt(val: float) -> str:
-        # Use ASCII-safe currency label for Helvetica if symbol isn't Latin-1 (e.g. ₹ -> Rs.)
         safe_cur = "Rs. " if currency == "₹" else f"{currency} "
         return f"{safe_cur}{val:,.2f}"
 
     out_buf = io.BytesIO()
-    margin = 16 * mm
+    margin = 14 * mm
     doc = SimpleDocTemplate(
         out_buf,
         pagesize=A4,
@@ -95,114 +99,161 @@ def generate_invoice_pdf(payload: dict[str, Any]) -> tuple[bytes, str, dict[str,
         rightMargin=margin,
         topMargin=margin,
         bottomMargin=margin,
-        title=f"Invoice {inv_no}",
+        title=f"Tax Invoice {inv_no}",
     )
     avail_w = A4[0] - 2 * margin
     styles = getSampleStyleSheet()
 
-    title_st = ParagraphStyle("InvTitle", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=22, textColor=colors.HexColor("#131316"), spaceAfter=2)
-    h_label = ParagraphStyle("InvLbl", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, textColor=colors.HexColor("#69685f"), spaceAfter=2)
-    body_st = ParagraphStyle("InvBody", parent=styles["Normal"], fontName="Helvetica", fontSize=9.5, leading=13.5, textColor=colors.HexColor("#131316"))
+    title_st = ParagraphStyle("InvTitle", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=19, textColor=colors.HexColor("#131316"), spaceAfter=2)
+    h_label = ParagraphStyle("InvLbl", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8, textColor=colors.HexColor("#69685f"), spaceAfter=2)
+    body_st = ParagraphStyle("InvBody", parent=styles["Normal"], fontName="Helvetica", fontSize=9, leading=13, textColor=colors.HexColor("#131316"))
     right_st = ParagraphStyle("InvRight", parent=body_st, alignment=2)
-    hdr_cell = ParagraphStyle("InvHdr", parent=body_st, fontName="Helvetica-Bold", textColor=colors.white)
+    hdr_cell = ParagraphStyle("InvHdr", parent=body_st, fontName="Helvetica-Bold", fontSize=8.5, textColor=colors.white)
     hdr_right = ParagraphStyle("InvHdrR", parent=hdr_cell, alignment=2)
 
     story: list[Any] = []
 
-    # Header block
-    meta_html = f"<b>INVOICE</b><br/>#{escape(inv_no)}"
+    meta_html = f"<b>TAX INVOICE</b><br/>Invoice #: {escape(inv_no)}"
     if inv_date:
         meta_html += f"<br/>Date: {escape(inv_date)}"
     if due_date:
         meta_html += f"<br/>Due: {escape(due_date)}"
 
+    from_extra = ""
+    if from_gstin:
+        from_extra += f"<br/><b>GSTIN:</b> {escape(from_gstin)}"
+    if from_addr:
+        from_extra += f"<br/>{escape(from_addr).replace(chr(10), '<br/>')}"
+
     hdr_tbl = Table(
-        [[Paragraph(escape(from_name), title_st), Paragraph(meta_html, right_st)]],
+        [[Paragraph(f"{escape(from_name)}{from_extra}", body_st if from_extra else title_st), Paragraph(meta_html, right_st)]],
         colWidths=[avail_w * 0.62, avail_w * 0.38],
     )
+    if from_extra:
+        hdr_tbl = Table(
+            [[Paragraph(f"<b><font size=16>{escape(from_name)}</font></b>{from_extra}", body_st), Paragraph(meta_html, right_st)]],
+            colWidths=[avail_w * 0.62, avail_w * 0.38],
+        )
     hdr_tbl.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
     story.append(hdr_tbl)
-    if from_addr:
-        story.append(Paragraph(escape(from_addr).replace("\n", "<br/>"), body_st))
-    story.append(Spacer(1, 14))
+    story.append(Spacer(1, 12))
 
-    # Bill To box
+    to_lines = [f"<b>{escape(to_name)}</b>"]
+    if to_gstin:
+        to_lines.append(f"GSTIN: {escape(to_gstin)}")
+    if to_addr:
+        to_lines.append(escape(to_addr).replace("\n", "<br/>"))
+
     bill_tbl = Table(
-        [[Paragraph("BILL TO", h_label), Paragraph("", h_label)],
-         [Paragraph(f"<b>{escape(to_name)}</b><br/>{escape(to_addr).replace(chr(10), '<br/>')}", body_st), Paragraph("", body_st)]],
-        colWidths=[avail_w * 0.65, avail_w * 0.35],
+        [[Paragraph("BILL TO", h_label)], [Paragraph("<br/>".join(to_lines), body_st)]],
+        colWidths=[avail_w],
     )
     bill_tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f4f3ef")),
         ("LEFTPADDING", (0, 0), (-1, -1), 10),
         ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, 0), 8),
+        ("TOPPADDING", (0, 0), (-1, 0), 7),
         ("BOTTOMPADDING", (0, -1), (-1, -1), 8),
     ]))
     story.append(bill_tbl)
-    story.append(Spacer(1, 16))
+    story.append(Spacer(1, 14))
 
-    # Line items table
+    # Columns: # | Description | Qty | Rate | Taxable | GST % | Total
     tbl_rows: list[list[Any]] = [[
         Paragraph("#", hdr_cell),
         Paragraph("Description", hdr_cell),
         Paragraph("Qty", hdr_right),
         Paragraph("Rate", hdr_right),
-        Paragraph("Amount", hdr_right),
+        Paragraph("Taxable", hdr_right),
+        Paragraph("GST %", hdr_right),
+        Paragraph("Total", hdr_right),
     ]]
 
-    subtotal = 0.0
-    for idx, it in enumerate(items, start=1):
+    total_taxable = 0.0
+    total_gst = 0.0
+    gst_by_rate: dict[float, float] = defaultdict(float)
+
+    for idx, it in enumerate(valid_items, start=1):
         desc = str(it.get("desc") or "Item").strip()
         qty = max(0.0, float(it.get("qty") or 0.0))
         rate = max(0.0, float(it.get("rate") or 0.0))
-        amt = qty * rate
-        subtotal += amt
+        item_gst_pct = float(it["gst_percent"]) if it.get("gst_percent") is not None else default_tax_pct
+        item_gst_pct = max(0.0, item_gst_pct)
+
+        taxable = qty * rate
+        if discount_pct > 0:
+            taxable_after_disc = taxable * (1.0 - discount_pct / 100.0)
+        else:
+            taxable_after_disc = taxable
+
+        gst_amt = taxable_after_disc * (item_gst_pct / 100.0)
+        row_total = taxable_after_disc + gst_amt
+
+        total_taxable += taxable
+        total_gst += gst_amt
+        if item_gst_pct > 0:
+            gst_by_rate[item_gst_pct] += gst_amt
+
         qty_s = str(int(qty)) if qty.is_integer() else f"{qty:.2f}"
+        gst_s = f"{int(item_gst_pct)}%" if float(item_gst_pct).is_integer() else f"{item_gst_pct:.2f}%"
         tbl_rows.append([
             Paragraph(str(idx), body_st),
             Paragraph(escape(desc).replace("\n", "<br/>"), body_st),
             Paragraph(qty_s, right_st),
             Paragraph(fmt_amt(rate), right_st),
-            Paragraph(fmt_amt(amt), right_st),
+            Paragraph(fmt_amt(taxable), right_st),
+            Paragraph(gst_s, right_st),
+            Paragraph(fmt_amt(row_total), right_st),
         ])
 
-    col_w = [avail_w * 0.07, avail_w * 0.45, avail_w * 0.11, avail_w * 0.18, avail_w * 0.19]
+    col_w = [avail_w * 0.05, avail_w * 0.31, avail_w * 0.08, avail_w * 0.14, avail_w * 0.16, avail_w * 0.09, avail_w * 0.17]
     items_tbl = Table(tbl_rows, colWidths=col_w, repeatRows=1)
     items_tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#131316")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#faf9f6")]),
         ("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#e3e1da")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 7),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
     ]))
     story.append(items_tbl)
-    story.append(Spacer(1, 14))
+    story.append(Spacer(1, 12))
 
-    discount_amt = subtotal * (discount_pct / 100.0)
-    taxable = subtotal - discount_amt
-    tax_amt = taxable * (tax_pct / 100.0)
-    grand_total = taxable + tax_amt
+    discount_amt = total_taxable * (discount_pct / 100.0)
+    taxable_net = total_taxable - discount_amt
+    grand_total = taxable_net + total_gst
+    balance_due = max(0.0, grand_total - amount_paid)
 
-    totals_rows = [[Paragraph("Subtotal", body_st), Paragraph(fmt_amt(subtotal), right_st)]]
+    totals_rows = [[Paragraph("Taxable Amount", body_st), Paragraph(fmt_amt(total_taxable), right_st)]]
     if discount_pct > 0:
         totals_rows.append([Paragraph(f"Discount ({discount_pct:.1f}%)", body_st), Paragraph(f"- {fmt_amt(discount_amt)}", right_st)])
-    if tax_pct > 0:
-        totals_rows.append([Paragraph(f"Tax / GST ({tax_pct:.1f}%)", body_st), Paragraph(fmt_amt(tax_amt), right_st)])
+
+    for rate_k in sorted(gst_by_rate.keys()):
+        r_lbl = f"{int(rate_k)}%" if float(rate_k).is_integer() else f"{rate_k:.2f}%"
+        totals_rows.append([Paragraph(f"GST @ {r_lbl}", body_st), Paragraph(fmt_amt(gst_by_rate[rate_k]), right_st)])
+
     totals_rows.append([
-        Paragraph("<b>Grand Total</b>", ParagraphStyle("GT", parent=body_st, fontSize=11)),
-        Paragraph(f"<b>{fmt_amt(grand_total)}</b>", ParagraphStyle("GTR", parent=right_st, fontSize=11, textColor=colors.HexColor("#3a3fe6"))),
+        Paragraph("<b>Grand Total</b>", ParagraphStyle("GT", parent=body_st, fontSize=10)),
+        Paragraph(f"<b>{fmt_amt(grand_total)}</b>", ParagraphStyle("GTR", parent=right_st, fontSize=10)),
+    ])
+    if amount_paid > 0:
+        totals_rows.append([Paragraph("Amount Paid", body_st), Paragraph(f"- {fmt_amt(amount_paid)}", right_st)])
+    totals_rows.append([
+        Paragraph("<b>Total Balance</b>", ParagraphStyle("TB", parent=body_st, fontSize=11, textColor=colors.HexColor("#3a3fe6"))),
+        Paragraph(f"<b>{fmt_amt(balance_due)}</b>", ParagraphStyle("TBR", parent=right_st, fontSize=11, textColor=colors.HexColor("#3a3fe6"))),
     ])
 
-    tot_tbl = Table([[Paragraph("", body_st), Table(totals_rows, colWidths=[avail_w * 0.22, avail_w * 0.20])]], colWidths=[avail_w * 0.58, avail_w * 0.42])
+    tot_tbl = Table(
+        [[Paragraph("", body_st), Table(totals_rows, colWidths=[avail_w * 0.24, avail_w * 0.20])]],
+        colWidths=[avail_w * 0.56, avail_w * 0.44],
+    )
     tot_tbl.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
     story.append(tot_tbl)
 
     if notes:
-        story.append(Spacer(1, 20))
+        story.append(Spacer(1, 18))
         story.append(Paragraph("NOTES & TERMS", h_label))
         story.append(Paragraph(escape(notes).replace("\n", "<br/>"), body_st))
 
@@ -210,6 +261,9 @@ def generate_invoice_pdf(payload: dict[str, Any]) -> tuple[bytes, str, dict[str,
     safe_no = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in inv_no) or "invoice"
     return out_buf.getvalue(), f"Invoice_{safe_no}.pdf", {
         "invoice_no": inv_no,
-        "items": len(items),
+        "items": len(valid_items),
+        "taxable_total": round(taxable_net, 2),
+        "total_gst": round(total_gst, 2),
         "grand_total": round(grand_total, 2),
+        "total_balance": round(balance_due, 2),
     }
