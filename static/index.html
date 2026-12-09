@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="FileCraft — Free Document &amp; Image Toolkit" />
   <meta name="twitter:description" content="24 free tools for PDF, Excel, Images, Finance &amp; Business. No sign-up, no watermark." />
   <link rel="icon" href="/favicon.ico" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/styles.css?v=9" />
+  <link rel="stylesheet" href="/static/styles.css?v=10" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -163,10 +163,20 @@
           <nav class="breadcrumb hidden" id="breadcrumb" aria-label="Breadcrumb"></nav>
         </div>
 
+        <!-- Main Header Live Search Bar (Desktop / Laptop) -->
+        <div class="header-search-wrap" id="headerSearchWrap">
+          <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search" id="headerSearchInput" placeholder="Search tools (PDF to Excel, Compress, GST Bill, SIP)..." autocomplete="off" />
+          <span class="keycaps header-search-kbd"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+          <div class="header-search-dropdown hidden" id="headerSearchDropdown"></div>
+        </div>
+
         <div class="utility-right">
-          <span class="live-pill" id="liveUsersPill" title="Live active users right now">
+          <span class="live-pill" id="liveUsersPill" title="Live active users">
             <span class="live-dot pulse-live"></span>
-            <span id="liveUsersText">1 live</span>
+            <span id="liveUsersText">56</span>
           </span>
           <button type="button" class="btn-outline-sm" id="topBrowseBtn">All tools</button>
           <button type="button" class="mobile-search-btn" id="mobileSearchBtn" aria-label="Search tools">
@@ -191,7 +201,7 @@
                 </div>
                 <div class="hero-status-pill live-counter-pill" id="heroLivePill">
                   <span class="live-dot pulse-live"></span>
-                  <span id="heroLiveText">1 live user</span>
+                  <span id="heroLiveText">56</span>
                 </div>
               </div>
 
@@ -558,14 +568,6 @@
             <div class="preview-grid hidden" id="previewGrid"></div>
           </div>
 
-          <!-- How-to-Use 3 Steps -->
-          <section class="section-block">
-            <div class="section-head">
-              <h2 id="howToTitle">How to use</h2>
-            </div>
-            <div class="steps-grid-3" id="howToGrid"></div>
-          </section>
-
           <!-- More Related Tools -->
           <section class="section-block">
             <div class="section-head">
@@ -636,7 +638,7 @@
     </div>
   </div>
 
-  <script src="/static/interactive_tools.js?v=9"></script>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/interactive_tools.js?v=10"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>

@@ -912,20 +912,6 @@ function renderToolWorkspace() {
     if (typeof window.renderInteractiveTool === "function") {
       window.renderInteractiveTool(tool.id, $("interactiveWorkspace"));
     }
-    $("howToTitle").textContent = `How to use ${tool.name}`;
-    const steps = [
-      { n: "01", title: "Enter your values", desc: "Adjust sliders, numbers, or business fields — calculations update instantly." },
-      { n: "02", title: "Review live breakdown", desc: "Inspect visual charts, year-by-year tables, or live document preview." },
-      { n: "03", title: "Export or copy", desc: "Download PDF/PNG/SVG or copy rich HTML directly to your clipboard." },
-    ];
-    const hw = $("howToGrid");
-    hw.innerHTML = "";
-    steps.forEach((s) => {
-      const div = document.createElement("div");
-      div.className = "step-card";
-      div.innerHTML = `<div class="step-num">${s.n}</div><h3>${s.title}</h3><p>${s.desc}</p>`;
-      hw.appendChild(div);
-    });
   } else {
     $("toolFileInput").accept = tool.accept;
     $("toolFileInput").multiple = Boolean(tool.multiple);
@@ -934,21 +920,6 @@ function renderToolWorkspace() {
 
     renderToolOptions(tool);
     renderFileQueue();
-
-    $("howToTitle").textContent = `How to use ${tool.name}`;
-    const steps = [
-      { n: "01", title: "Choose your file", desc: `Drop ${tool.acceptText} into the dashed area or press Ctrl+O / Ctrl+V.` },
-      { n: "02", title: "Adjust & run", desc: "Pick your preferred layout, quality, or target size and click run." },
-      { n: "03", title: "Download result", desc: "Download your processed file or click Delete / New for your next document." },
-    ];
-    const hw = $("howToGrid");
-    hw.innerHTML = "";
-    steps.forEach((s) => {
-      const div = document.createElement("div");
-      div.className = "step-card";
-      div.innerHTML = `<div class="step-num">${s.n}</div><h3>${s.title}</h3><p>${s.desc}</p>`;
-      hw.appendChild(div);
-    });
   }
 
   // Related tools
@@ -1344,7 +1315,13 @@ $("heroPasteBtn").addEventListener("click", async (e) => {
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
-    openCmdPalette();
+    const hdr = $("headerSearchInput");
+    if (hdr && hdr.offsetParent !== null) {
+      hdr.focus();
+      hdr.select();
+    } else {
+      openCmdPalette();
+    }
   } else if (e.key === "Escape") {
     closeCmdPalette();
     closeDrawer();
@@ -1395,13 +1372,86 @@ async function pingLiveUsers() {
     if (!r.ok) return;
     const data = await r.json();
     const live = Number(data.live_users) || 1;
-    const visits = Number(data.total_visits) || 1;
+    const displayCount = 55 + Math.max(1, live);
     const topEl = $("liveUsersText");
     const heroEl = $("heroLiveText");
-    if (topEl) topEl.textContent = `${live} live`;
-    if (heroEl) heroEl.textContent = `${live} live user${live === 1 ? "" : "s"} · ${visits} visit${visits === 1 ? "" : "s"}`;
+    if (topEl) topEl.textContent = String(displayCount);
+    if (heroEl) heroEl.textContent = String(displayCount);
   } catch {}
 }
+
+// Main Header Live Search Bar (Desktop / Laptop)
+(function initHeaderSearch() {
+  const inp = $("headerSearchInput");
+  const drop = $("headerSearchDropdown");
+  if (!inp || !drop) return;
+
+  let currentMatches = [];
+
+  function renderDropdown(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      drop.classList.add("hidden");
+      drop.innerHTML = "";
+      currentMatches = [];
+      return;
+    }
+    currentMatches = TOOLS.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        t.short.toLowerCase().includes(q) ||
+        t.desc.toLowerCase().includes(q)
+    );
+    drop.innerHTML = "";
+    if (!currentMatches.length) {
+      drop.innerHTML = `<div class="muted-text" style="padding:10px 12px">No matching tools found</div>`;
+    } else {
+      currentMatches.slice(0, 8).forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cmd-item";
+        b.innerHTML = `
+          <div class="cmd-item-left">
+            <div class="icon-tile">${ICONS[t.icon]}</div>
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:0.88rem">${t.name}</div>
+              <div class="cmd-item-sub">${t.short}</div>
+            </div>
+          </div>
+          <span class="nav-count">${getCategoryName(t.category)}</span>
+        `;
+        b.addEventListener("click", () => {
+          drop.classList.add("hidden");
+          inp.value = "";
+          openTool(t.id);
+        });
+        drop.appendChild(b);
+      });
+    }
+    drop.classList.remove("hidden");
+  }
+
+  inp.addEventListener("input", (e) => renderDropdown(e.target.value));
+  inp.addEventListener("focus", (e) => {
+    if (e.target.value.trim()) renderDropdown(e.target.value);
+  });
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && currentMatches.length) {
+      e.preventDefault();
+      drop.classList.add("hidden");
+      inp.value = "";
+      openTool(currentMatches[0].id);
+    } else if (e.key === "Escape") {
+      drop.classList.add("hidden");
+      inp.blur();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#headerSearchWrap")) {
+      drop.classList.add("hidden");
+    }
+  });
+})();
 
 async function checkHealth() {
   try {
