@@ -10,6 +10,7 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFil
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from services.ai_ops import GEMINI_MODEL, ai_assist, ai_export_document, resolve_gemini_key
 from services.business_ops import generate_invoice_pdf, generate_qr_code
 from services.image_ops import compress_images, convert_images, images_to_pdf, remove_background
 from services.office_ops import excel_to_pdf, word_to_pdf
@@ -130,6 +131,7 @@ SEO_TOOL_IDS = [
     "convert-image", "remove-background",
     "sip-calculator", "stepup-sip", "emi-calculator", "compound-interest", "retirement-planner",
     "invoice-generator", "email-signature", "qr-generator", "profit-margin", "discount-calculator",
+    "ai-studio",
 ]
 
 
@@ -512,3 +514,58 @@ async def api_generate_invoice(payload: dict = Body(...)) -> JSONResponse:
 
     rec = store.register_bytes(pdf_bytes, fname, "application/pdf")
     return JSONResponse(build_result_payload(rec, len(pdf_bytes), stats=stats))
+
+
+@app.get("/api/ai/status")
+async def api_ai_status() -> JSONResponse:
+    return JSONResponse({
+        "configured": bool(resolve_gemini_key()),
+        "model": GEMINI_MODEL,
+    })
+
+
+@app.post("/api/ai/assist")
+async def api_ai_assist(
+    prompt: Annotated[str, Form()] = "",
+    mode: Annotated[str, Form()] = "assistant",
+    api_key: Annotated[str, Form()] = "",
+    file: UploadFile | None = File(None),
+) -> JSONResponse:
+    fbytes: bytes | None = None
+    fname = ""
+    if file is not None:
+        raw = await file.read()
+        if raw:
+            fbytes = raw
+            fname = file.filename or "document"
+    try:
+        result = ai_assist(
+            prompt=prompt,
+            mode=mode,
+            file_bytes=fbytes,
+            filename=fname,
+            override_key=api_key,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"AI request failed: {exc}") from exc
+
+    return JSONResponse(result)
+
+
+@app.post("/api/ai/export")
+async def api_ai_export(payload: dict = Body(...)) -> JSONResponse:
+    try:
+        out_bytes, fname, mime = ai_export_document(
+            content=str(payload.get("content") or ""),
+            title=str(payload.get("title") or "AI_Document"),
+            fmt=str(payload.get("fmt") or "pdf"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"AI export failed: {exc}") from exc
+
+    rec = store.register_bytes(out_bytes, fname, mime)
+    return JSONResponse(build_result_payload(rec, len(out_bytes)))
