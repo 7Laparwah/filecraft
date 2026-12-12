@@ -2613,6 +2613,123 @@ kbd {
   100% { box-shadow: 0 0 0 0 rgba(15, 157, 88, 0); }
 }
 
+/* AI Studio & Inline AI Helper */
+.btn-ai-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-line);
+  background: linear-gradient(135deg, var(--brand-soft), color-mix(in srgb, #7c3aed 14%, var(--bg-elev)));
+  color: var(--brand);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-ai-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(58, 63, 230, 0.35);
+}
+
+.btn-ai-soft {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid var(--brand-line);
+}
+
+.btn-ai-soft:hover {
+  border-color: var(--brand-bg);
+}
+
+.inline-ai-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--brand-line);
+}
+
+.inline-ai-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.inline-ai-row input {
+  flex: 1;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--fg);
+  font-size: 0.85rem;
+}
+
+.inline-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ai-inline-out {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  white-space: pre-wrap;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.ai-prompt-box {
+  width: 100%;
+  min-height: 110px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  outline: none;
+}
+
+.ai-prompt-box:focus {
+  border-color: var(--brand-bg);
+}
+
+.ai-output-editor {
+  width: 100%;
+  min-height: 240px;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+}
+
+.ai-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
 .inv-summary-bar {
   margin-top: 14px;
   padding: 12px 14px;

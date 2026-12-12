@@ -556,9 +556,18 @@
         <div class="card-top-row" style="margin-bottom:14px">
           <strong>GST Bill / Invoice Details</strong>
           <div class="queue-btns">
+            <button type="button" class="btn btn-ai-soft btn-sm" id="invAiToggle">✨ AI Fill Bill</button>
             <button type="button" class="btn btn-secondary btn-sm" id="invFillExample">Load Example</button>
             <button type="button" class="btn btn-ghost btn-sm" id="invClearAll">Clear Form</button>
           </div>
+        </div>
+
+        <div class="inline-ai-panel hidden" id="invAiBox" style="margin-bottom:14px">
+          <div class="inline-ai-row">
+            <input type="text" id="invAiInput" placeholder="e.g. Bill to Mehta Traders, 4 laptops @ 42000 18% GST, 2 printers @ 8500 18% GST, 5000 paid" />
+            <button type="button" class="btn btn-primary btn-sm" id="invAiGo">✨ Fill with AI</button>
+          </div>
+          <div class="muted-text" id="invAiMsg" style="margin-top:6px"></div>
         </div>
 
         <div class="options-grid">
@@ -978,10 +987,259 @@
     });
 
     renderItems();
+
+    // AI Fill Bill handler
+    container.querySelector("#invAiToggle").addEventListener("click", () => {
+      container.querySelector("#invAiBox").classList.toggle("hidden");
+    });
+    container.querySelector("#invAiGo").addEventListener("click", async () => {
+      const msg = container.querySelector("#invAiMsg");
+      const txt = container.querySelector("#invAiInput").value.trim();
+      if (!txt) {
+        msg.textContent = "Please describe your bill items first.";
+        return;
+      }
+      msg.textContent = "✨ Extracting GST bill details with Gemini AI...";
+      try {
+        const fd = new FormData();
+        fd.append("prompt", txt);
+        fd.append("mode", "parse_invoice");
+        fd.append("api_key", localStorage.getItem("fc_gemini_key") || "");
+        const resp = await fetch("/api/ai/assist", { method: "POST", body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "AI parse failed");
+        const inv = data.invoice_data || {};
+        if (inv.invoice_no) container.querySelector("#inv_no").value = inv.invoice_no;
+        if (inv.from_name) container.querySelector("#inv_from").value = inv.from_name;
+        if (inv.from_gstin) container.querySelector("#inv_from_gstin").value = inv.from_gstin;
+        if (inv.from_address) container.querySelector("#inv_from_addr").value = inv.from_address;
+        if (inv.to_name) container.querySelector("#inv_to").value = inv.to_name;
+        if (inv.to_gstin) container.querySelector("#inv_to_gstin").value = inv.to_gstin;
+        if (inv.to_address) container.querySelector("#inv_to_addr").value = inv.to_address;
+        if (inv.notes) container.querySelector("#inv_notes").value = inv.notes;
+        if (inv.discount_percent !== undefined) container.querySelector("#inv_disc").value = inv.discount_percent;
+        if (inv.amount_paid !== undefined) container.querySelector("#inv_paid").value = inv.amount_paid;
+        if (Array.isArray(inv.items) && inv.items.length) {
+          items.length = 0;
+          inv.items.forEach((it) => {
+            const g = Number(it.gst_percent ?? inv.tax_percent ?? 18);
+            items.push({
+              desc: String(it.desc || ""),
+              qty: Number(it.qty) || 1,
+              rate: Number(it.rate) || 0,
+              gst_mode: GST_PRESETS.includes(g) ? String(g) : "custom",
+              gst_percent: g,
+            });
+          });
+        }
+        renderItems();
+        msg.textContent = "✓ GST bill auto-filled by Gemini AI!";
+      } catch (e) {
+        msg.textContent = "⚠ " + e.message;
+      }
+    });
+  }
+
+  function renderAiStudio(container) {
+    container.innerHTML = `
+      <div class="calc-grid">
+        <div class="card calc-inputs-card">
+          <div class="ai-status-bar">
+            <span id="aiConnBadge">Checking Gemini AI...</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="aiKeyToggleBtn">🔑 API Key</button>
+          </div>
+
+          <div class="field hidden" id="aiKeyWrap">
+            <label for="aiUserKey">Google Gemini API Key (optional override)</label>
+            <div class="inline-ai-row">
+              <input type="password" id="aiUserKey" placeholder="Paste Gemini API key (saved locally in browser)..." />
+              <button type="button" class="btn btn-secondary btn-sm" id="aiKeySaveBtn">Save</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Attach Document (optional — PDF, Word, Excel, CSV, TXT, or Image)</label>
+            <input type="file" id="aiFileInp" accept=".pdf,.docx,.xlsx,.xlsm,.csv,.txt,.md,.jpg,.jpeg,.png,.webp" />
+          </div>
+
+          <div class="field">
+            <label for="aiPromptInp">What do you want AI to do?</label>
+            <textarea id="aiPromptInp" class="ai-prompt-box" placeholder="Examples:
+• Write a formal experience letter / leave application and export as PDF
+• Summarize this uploaded PDF invoice & extract total amounts
+• Rewrite this text professionally in Hindi or English
+• Which FileCraft tool should I use to shrink my photo under 100 KB?"></textarea>
+          </div>
+
+          <div class="inline-ai-chips">
+            <button type="button" class="preset-btn" data-p="Summarize the attached document clearly with key numbers and bullet points.">✨ Summarize File</button>
+            <button type="button" class="preset-btn" data-p="Write a clean, professional business letter for: ">📝 Write Letter</button>
+            <button type="button" class="preset-btn" data-p="Fix grammar, spelling, and polish this text cleanly: ">🔧 Proofread</button>
+            <button type="button" class="preset-btn" data-p="Translate this into simple Hindi and English cleanly: ">🌐 Translate</button>
+          </div>
+
+          <div class="result-action-group">
+            <button type="button" class="btn btn-primary" id="aiRunBtn">✨ Ask Gemini AI</button>
+            <button type="button" class="btn btn-secondary" id="aiRouteBtn" title="Find and open best FileCraft tool">🧭 Smart Tool Finder</button>
+          </div>
+          <div class="alert-error hidden" id="aiErrBox"></div>
+        </div>
+
+        <div class="card calc-output-card">
+          <div class="card-top-row" style="margin-bottom:4px">
+            <strong>AI Document Output (Editable)</strong>
+            <input type="text" id="aiDocTitle" value="AI_Document" style="width:170px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);color:var(--fg);font-size:0.82rem" />
+          </div>
+          <textarea id="aiOutputArea" class="ai-output-editor" placeholder="AI response or generated document will appear here. You can edit it freely and export as PDF, Word (.docx), or TXT!"></textarea>
+
+          <div id="aiSuggestBar" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="muted-text">Suggested tool:</span>
+            <button type="button" class="btn btn-ai-soft btn-sm" id="aiJumpToolBtn">Open Tool →</button>
+          </div>
+
+          <div class="result-action-group">
+            <button type="button" class="btn btn-primary btn-sm" id="aiExportPdf">⬇ Export PDF</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="aiExportDocx">⬇ Export Word (.docx)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="aiExportTxt">⬇ Export TXT</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="aiCopyOut">📋 Copy</button>
+          </div>
+          <div class="muted-text" id="aiExportMsg"></div>
+        </div>
+      </div>
+    `;
+
+    const badge = container.querySelector("#aiConnBadge");
+    const keyInp = container.querySelector("#aiUserKey");
+    keyInp.value = localStorage.getItem("fc_gemini_key") || "";
+
+    async function refreshStatus() {
+      try {
+        const r = await fetch("/api/ai/status");
+        const d = await r.json();
+        if (d.configured) {
+          badge.innerHTML = `<span style="color:var(--good);font-weight:700">● Gemini AI Connected</span> <span class="muted-text">(${d.model})</span>`;
+        } else if (localStorage.getItem("fc_gemini_key")) {
+          badge.innerHTML = `<span style="color:var(--good);font-weight:700">● Using Local Browser Key</span>`;
+        } else {
+          badge.innerHTML = `<span style="color:var(--bad);font-weight:600">● API Key Needed</span>`;
+          container.querySelector("#aiKeyWrap").classList.remove("hidden");
+        }
+      } catch {
+        badge.textContent = "AI status unavailable";
+      }
+    }
+    refreshStatus();
+
+    container.querySelector("#aiKeyToggleBtn").addEventListener("click", () => {
+      container.querySelector("#aiKeyWrap").classList.toggle("hidden");
+    });
+    container.querySelector("#aiKeySaveBtn").addEventListener("click", () => {
+      localStorage.setItem("fc_gemini_key", keyInp.value.trim());
+      container.querySelector("#aiKeyWrap").classList.add("hidden");
+      refreshStatus();
+    });
+
+    container.querySelectorAll("[data-p]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const box = container.querySelector("#aiPromptInp");
+        box.value = btn.dataset.p;
+        box.focus();
+      });
+    });
+
+    let lastSuggestedTool = "";
+
+    async function runAi(mode) {
+      const err = container.querySelector("#aiErrBox");
+      const out = container.querySelector("#aiOutputArea");
+      const msg = container.querySelector("#aiExportMsg");
+      const runBtn = container.querySelector("#aiRunBtn");
+      err.classList.add("hidden");
+      msg.textContent = "";
+      runBtn.disabled = true;
+      runBtn.textContent = "✨ Thinking...";
+
+      try {
+        const fd = new FormData();
+        fd.append("prompt", container.querySelector("#aiPromptInp").value);
+        fd.append("mode", mode);
+        fd.append("api_key", localStorage.getItem("fc_gemini_key") || "");
+        const fileEl = container.querySelector("#aiFileInp");
+        if (fileEl.files && fileEl.files[0]) {
+          fd.append("file", fileEl.files[0]);
+        }
+
+        const resp = await fetch("/api/ai/assist", { method: "POST", body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "AI request failed");
+
+        if (data.doc_title) container.querySelector("#aiDocTitle").value = data.doc_title;
+        out.value = data.reply || "";
+
+        const sugBar = container.querySelector("#aiSuggestBar");
+        lastSuggestedTool = data.suggested_tool || "";
+        if (lastSuggestedTool && lastSuggestedTool !== "ai-studio") {
+          container.querySelector("#aiJumpToolBtn").textContent = `Open ${lastSuggestedTool} →`;
+          sugBar.classList.remove("hidden");
+        } else {
+          sugBar.classList.add("hidden");
+        }
+      } catch (e) {
+        err.textContent = e.message;
+        err.classList.remove("hidden");
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = "✨ Ask Gemini AI";
+      }
+    }
+
+    container.querySelector("#aiRunBtn").addEventListener("click", () => runAi("assistant"));
+    container.querySelector("#aiRouteBtn").addEventListener("click", () => runAi("route_tool"));
+    container.querySelector("#aiJumpToolBtn").addEventListener("click", () => {
+      if (lastSuggestedTool && typeof window.filecraftOpenTool === "function") {
+        window.filecraftOpenTool(lastSuggestedTool);
+      }
+    });
+
+    async function exportDoc(fmt) {
+      const msg = container.querySelector("#aiExportMsg");
+      const err = container.querySelector("#aiErrBox");
+      err.classList.add("hidden");
+      try {
+        const resp = await fetch("/api/ai/export", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: container.querySelector("#aiDocTitle").value,
+            content: container.querySelector("#aiOutputArea").value,
+            fmt,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "Export failed");
+        const a = document.createElement("a");
+        a.href = data.download_url;
+        a.download = data.filename;
+        a.click();
+        msg.textContent = `✓ Downloaded ${data.filename} (${data.output_size_human})`;
+      } catch (e) {
+        err.textContent = e.message;
+        err.classList.remove("hidden");
+      }
+    }
+
+    container.querySelector("#aiExportPdf").addEventListener("click", () => exportDoc("pdf"));
+    container.querySelector("#aiExportDocx").addEventListener("click", () => exportDoc("docx"));
+    container.querySelector("#aiExportTxt").addEventListener("click", () => exportDoc("txt"));
+    container.querySelector("#aiCopyOut").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(container.querySelector("#aiOutputArea").value);
+      container.querySelector("#aiExportMsg").textContent = "✓ Copied to clipboard!";
+    });
   }
 
   window.renderInteractiveTool = function (toolId, container) {
     switch (toolId) {
+      case "ai-studio": return renderAiStudio(container);
       case "sip-calculator": return renderSip(container, false);
       case "stepup-sip": return renderSip(container, true);
       case "emi-calculator": return renderEmi(container);

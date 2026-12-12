@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="FileCraft — Free Document &amp; Image Toolkit" />
   <meta name="twitter:description" content="24 free tools for PDF, Excel, Images, Finance &amp; Business. No sign-up, no watermark." />
   <link rel="icon" href="/favicon.ico" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/styles.css?v=10" />
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -178,6 +178,7 @@
             <span class="live-dot pulse-live"></span>
             <span id="liveUsersText">56</span>
           </span>
+          <button type="button" class="btn-ai-pill" id="headerAiBtn" title="Open FileCraft AI Studio">✨ AI Studio</button>
           <button type="button" class="btn-outline-sm" id="topBrowseBtn">All tools</button>
           <button type="button" class="mobile-search-btn" id="mobileSearchBtn" aria-label="Search tools">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
@@ -453,6 +454,7 @@
                   <span class="muted-text" id="queuePrivacy">🔒 Processed locally on this PC</span>
                 </div>
                 <div class="queue-btns">
+                  <button type="button" class="btn btn-ai-soft btn-sm" id="queueAiBtn" title="Ask Gemini AI about this file">✨ Ask AI</button>
                   <button type="button" class="btn btn-secondary btn-sm" id="addMoreBtn">+ Add more</button>
                   <button type="button" class="btn btn-danger-soft btn-sm" id="clearFilesBtn" title="Delete file and reset">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
@@ -463,6 +465,20 @@
                 </div>
               </div>
               <ul class="queue-list" id="fileList"></ul>
+
+              <!-- Inline AI Helper inside any File Tool -->
+              <div class="inline-ai-panel hidden" id="inlineAiPanel">
+                <div class="inline-ai-row">
+                  <input type="text" id="inlineAiPrompt" placeholder="Ask AI about this file (e.g. Summarize, Translate to Hindi, Extract key points)..." />
+                  <button type="button" class="btn btn-primary btn-sm" id="inlineAiRunBtn">✨ Run AI</button>
+                </div>
+                <div class="inline-ai-chips">
+                  <button type="button" class="preset-btn" data-aip="Summarize this document clearly in bullet points.">Summarize</button>
+                  <button type="button" class="preset-btn" data-aip="Translate the key content of this document into simple Hindi/Hinglish.">Translate Hindi</button>
+                  <button type="button" class="preset-btn" data-aip="Check for mistakes, missing info, or improvements and rewrite cleanly.">Proofread &amp; Fix</button>
+                </div>
+                <div class="ai-inline-out hidden" id="inlineAiOut"></div>
+              </div>
             </div>
 
             <!-- Card 2: Options -->
@@ -638,7 +654,7 @@
     </div>
   </div>
 
-  <script src="/static/interactive_tools.js?v=10"></script>
-  <script src="/static/app.js?v=10"></script>
+  <script src="/static/interactive_tools.js?v=11"></script>
+  <script src="/static/app.js?v=11"></script>
 </body>
 </html>

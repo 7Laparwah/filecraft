@@ -17,6 +17,7 @@ const ICONS = {
 };
 
 const CATEGORIES = [
+  { id: "ai", name: "AI Studio", icon: "sparkles" },
   { id: "convert", name: "Convert", icon: "repeat" },
   { id: "compress", name: "Compress", icon: "minimize" },
   { id: "pdf", name: "PDF Studio", icon: "fileText" },
@@ -409,6 +410,7 @@ const TOOLS = [
   { id: "qr-generator", mode: "interactive", name: "QR Code Generator", short: "URL / UPI / Wi-Fi QR", category: "business", icon: "qr", popular: false, exts: [], desc: "Generate sharp downloadable PNG & SVG QR codes for websites, UPI payments, or Wi-Fi." },
   { id: "profit-margin", mode: "interactive", name: "Profit Margin", short: "Margin & Markup %", category: "business", icon: "percent", popular: false, exts: [], desc: "Calculate gross profit, profit margin percentage, and markup percentage on cost." },
   { id: "discount-calculator", mode: "interactive", name: "Discount Calculator", short: "Sale Price & GST", category: "business", icon: "percent", popular: false, exts: [], desc: "Find final payable price, total discount saved, and optional GST/tax amount." },
+  { id: "ai-studio", mode: "interactive", name: "AI Document Studio", short: "Gemini Write, Edit & Summarize", category: "ai", icon: "sparkles", popular: true, exts: [], desc: "Use Google Gemini AI to write, edit, summarize, or translate any PDF, Word, Excel, or Image and export as PDF/DOCX." },
 ];
 
 const HOME_FAQS = [
@@ -562,7 +564,7 @@ function renderHome() {
   // Quick actions
   const qa = $("quickActionsBar");
   qa.innerHTML = "";
-  ["pdf-to-excel", "excel-to-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "compress-pdf", "remove-background", "invoice-generator", "qr-generator"].forEach((id) => {
+  ["ai-studio", "pdf-to-excel", "excel-to-pdf", "image-to-pdf", "pdf-to-jpg", "compress-image", "compress-pdf", "remove-background", "invoice-generator", "qr-generator"].forEach((id) => {
     const t = getTool(id);
     const b = document.createElement("button");
     b.type = "button";
@@ -988,6 +990,7 @@ function openTool(toolId, initialFiles = null) {
   showView("tool");
   closeDrawer();
 }
+window.filecraftOpenTool = openTool;
 
 function handleUniversalDrop(fileList) {
   const files = Array.from(fileList || []);
@@ -1273,12 +1276,50 @@ function clearToolWorkspace() {
   }
   $("resultCard").classList.add("hidden");
   $("errorBox").classList.add("hidden");
+  $("inlineAiPanel").classList.add("hidden");
+  $("inlineAiOut").classList.add("hidden");
   renderFileQueue();
 }
 
 $("addMoreBtn").addEventListener("click", () => $("toolFileInput").click());
 $("clearFilesBtn").addEventListener("click", clearToolWorkspace);
 $("resetBtn").addEventListener("click", clearToolWorkspace);
+$("headerAiBtn").addEventListener("click", () => openTool("ai-studio"));
+
+$("queueAiBtn").addEventListener("click", () => {
+  $("inlineAiPanel").classList.toggle("hidden");
+  $("inlineAiOut").classList.add("hidden");
+});
+
+document.querySelectorAll("#inlineAiPanel [data-aip]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $("inlineAiPrompt").value = btn.dataset.aip;
+    $("inlineAiRunBtn").click();
+  });
+});
+
+$("inlineAiRunBtn").addEventListener("click", async () => {
+  const out = $("inlineAiOut");
+  const btn = $("inlineAiRunBtn");
+  out.classList.remove("hidden");
+  out.textContent = "✨ Analyzing your file with Gemini AI...";
+  btn.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append("prompt", $("inlineAiPrompt").value || "Summarize this document cleanly.");
+    fd.append("mode", "assistant");
+    fd.append("api_key", localStorage.getItem("fc_gemini_key") || "");
+    if (state.files[0]) fd.append("file", state.files[0]);
+    const r = await fetch("/api/ai/assist", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "AI error");
+    out.textContent = d.reply || "";
+  } catch (e) {
+    out.textContent = "⚠ " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
 $("toggleDetailsBtn").addEventListener("click", () => {
   const hidden = $("statsGrid").classList.toggle("hidden");
   $("toggleDetailsBtn").textContent = hidden ? "Details ▾" : "Hide details ▴";
